@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Go Viral — Social Media Growth</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #060610;
+    --purple-main: #6c3cff;
+    --purple-light: #8b5cf6;
+    --purple-glow: rgba(108, 60, 255, 0.4);
+    --blue-accent: #3b6dd6;
+    --blue-dark: #1e3a6e;
+    --gold-border: #c9a84c;
+    --gold-glow: rgba(201, 168, 76, 0.3);
+    --tiktok-red: #fe2c55;
+    --tiktok-cyan: #25f4ee;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg-dark);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -40%; left: -20%;
+    width: 140%; height: 140%;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(108,60,255,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 70% 80%, rgba(254,44,85,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(37,244,238,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    animation: ambientDrift 20s ease-in-out infinite alternate;
+  }
+
+  @keyframes ambientDrift {
+    0% { transform: translate(0,0) scale(1); }
+    100% { transform: translate(-3%,2%) scale(1.05); }
+  }
+
+  /* ===== PHONE ===== */
+  .phone {
+    width: 380px;
+    height: 780px;
+    background: #000;
+    border-radius: 52px;
+    border: 3px solid #2a2a3e;
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px rgba(108,60,255,0.1),
+      0 30px 100px rgba(0,0,0,0.7),
+      0 10px 40px rgba(108,60,255,0.15);
+    z-index: 10;
+  }
+
+  .phone-notch {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 130px; height: 30px;
+    background: #000;
+    border-radius: 0 0 18px 18px;
+    z-index: 200;
+  }
+
+  .phone-notch::after {
+    content: '';
+    position: absolute;
+    top: 9px; left: 50%;
+    transform: translateX(-50%);
+    width: 10px; height: 10px;
+    background: #111;
+    border-radius: 50%;
+    border: 1.5px solid #222;
+  }
+
+  .status-bar {
+    position: absolute;
+    top: 5px; left: 28px; right: 28px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px; font-weight: 600;
+    z-index: 199;
+    color: #fff;
+    font-family: 'Space Mono', monospace;
+    transition: color 0.4s;
+  }
+
+  .home-bar {
+    position: absolute;
+    bottom: 8px; left: 50%;
+    transform: translateX(-50%);
+    width: 130px; height: 5px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 3px;
+    z-index: 200;
+    transition: background 0.4s;
+  }
+
+  /* ===== SCREEN STACK ===== */
+  .screen-stack {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .screen.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .screen.exit-left {
+    opacity: 0;
+    transform: translateX(-100%);
+    pointer-events: none;
+  }
+
+  /* ===== SCREEN 0 — COMMENT ===== */
+  .s-comment {
+    background: linear-gradient(180deg, #0d0d1a 0%, #111128 100%);
+    justify-content: center;
+    align-items: center;
+    padding: 60px 24px 40px;
+  }
+
+  .comment-bubble {
+    background: #fff;
+    border-radius: 20px;
+    padding: 22px 24px;
+    max-width: 310px;
+    position: relative;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    animation: bubblePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both;
+  }
+
+  @keyframes bubblePop {
+    0% { opacity: 0; transform: scale(0.7) translateY(20px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .comment-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -12px; left: 40px;
+    width: 0; height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 14px solid #fff;
+  }
+
+  .comment-reply-label {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 10px;
+  }
+
+  .comment-body {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .comment-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #333, #555);
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .comment-text {
+    font-size: 17px;
+    font-weight: 700;
+    color: #161823;
+    line-height: 1.4;
+  }
+
+  .tap-hint {
+    margin-top: 40px;
+    text-align: center;
+    font-size: 13px;
+    color: rgba(255,255,255,0.3);
+    animation: hintPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes hintPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.7; }
+  }
+
+  /* ===== SCREEN 1 — QUIZ ===== */
+  .s-quiz {
+    background: linear-gradient(180deg, #0d0d1a 0%, #1a1035 50%, #0d0d1a 100%);
+    padding: 56px 22px 40px;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .quiz-header { text-align: center; }
+  .quiz-header h2 {
+    font-size: 20px; font-weight: 800;
+    color: var(--purple-light);
+    line-height: 1.3; margin-bottom: 10px;
+  }
+  .quiz-header h3 {
+    font-size: 14px; font-weight: 700;
+    color: #fff; line-height: 1.4;
+  }
+
+  .quiz-q {
+    text-align: center;
+    font-size: 13px; color: #8b8ba3;
+    font-weight: 500;
+  }
+
+  .quiz-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .quiz-opt {
+    background: linear-gradient(135deg, var(--purple-main), var(--purple-light));
+    border: none; border-radius: 14px;
+    padding: 15px; color: #fff;
+    font-family: 'Outfit', sans-serif;
+    font-size: 16px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    text-align: center;
+  }
+
+  .quiz-opt:hover {
+    transform: scale(1.04) translateY(-2px);
+    box-shadow: 0 8px 30px var(--purple-glow);
+  }
+
+  .quiz-opt.picked {
+    background: linear-gradient(135deg, #4ade80, #16a34a);
+    transform: scale(1.05);
+    box-shadow: 0 8px 30px rgba(74,222,128,0.35);
+  }
+
+  .quiz-foot {
+    text-align: center;
+    font-size: 10.5px; color: #6b6b85;
+    line-height: 1.5; padding: 0 6px;
+  }
+
+  /* ===== SCREEN 2 — SELECT ===== */
+  .s-select {
+    background: #000;
+    padding: 58px 18px 36px;
+    justify-content: center;
+    gap: 13px;
+  }
+
+  .sel-title {
+    font-size: 13px; color: var(--gold-border);
+    font-weight: 700; text-transform: uppercase;
+    letter-spacing: 2px; text-align: center;
+    margin-bottom: 4px;
+  }
+
+  .sel-item {
+    background: linear-gradient(135deg, var(--blue-accent), var(--blue-dark));
+    border: 1.5px solid var(--gold-border);
+    border-radius: 14px; padding: 17px 18px;
+    display: flex; justify-content: space-between;
+    align-items: center; cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .sel-item:hover {
+    transform: translateX(5px) scale(1.02);
+    box-shadow: 0 4px 20px var(--gold-glow);
+    border-color: #e0c060;
+  }
+
+  .sel-item.picked {
+    border-color: #4ade80;
+    background: linear-gradient(135deg, #1a5e3a, #0d3d25);
+    box-shadow: 0 4px 20px rgba(74,222,128,0.2);
+  }
+
+  .sel-item-text {
+    font-size: 13.5px; font-weight: 600;
+    color: #fff; line-height: 1.3;
+  }
+
+  .sel-item-arrow {
+    font-size: 20px; color: var(--gold-border);
+    font-weight: 700; transition: transform 0.3s;
+  }
+
+  .sel-item:hover .sel-item-arrow { transform: translateX(4px); }
+
+  /* ===== SCREEN 3 — GRID ===== */
+  .s-grid {
+    background: #000;
+    padding: 58px 14px 36px;
+    justify-content: center;
+  }
+
+  .grid-title {
+    font-size: 13px; color: var(--gold-border);
+    font-weight: 700; text-transform: uppercase;
+    letter-spacing: 2px; text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .grid-menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+  }
+
+  .grid-item {
+    background: linear-gradient(135deg, var(--blue-accent), var(--blue-dark));
+    border: 1.5px solid var(--gold-border);
+    border-radius: 14px; padding: 18px 10px;
+    text-align: center; cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .grid-item:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 8px 25px var(--gold-glow);
+    border-color: #e0c060;
+  }
+
+  .grid-item.picked {
+    border-color: #4ade80;
+    background: linear-gradient(135deg, #1a5e3a, #0d3d25);
+  }
+
+  .grid-item-icon { font-size: 26px; display: block; margin-bottom: 6px; }
+  .grid-item-label { font-size: 10.5px; font-weight: 600; color: #fff; line-height: 1.35; }
+
+  /* ===== SCREEN 4 — VISIT ===== */
+  .s-visit {
+    background: #000;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 24px;
+  }
+
+  .visit-btn {
+    display: flex;
+    align-items: center; gap: 12px;
+    padding: 20px 44px;
+    background: linear-gradient(135deg, var(--blue-accent), var(--blue-dark));
+    border: 2px solid var(--gold-border);
+    border-radius: 14px; color: #fff;
+    font-family: 'Outfit', sans-serif;
+    font-size: 19px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: visitPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes visitPulse {
+    0%, 100% { box-shadow: 0 0 20px var(--gold-glow); }
+    50% { box-shadow: 0 0 40px var(--gold-glow), 0 0 60px rgba(59,109,214,0.15); }
+  }
+
+  .visit-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 10px 40px var(--gold-glow);
+  }
+
+  /* ===== SCREEN 5 — TIKTOK STATS ONLY ===== */
+  .s-tiktok {
+    background: #fff;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .tt-stats {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding: 30px 10px;
+  }
+
+  .tt-stat {
+    flex: 1;
+    text-align: center;
+  }
+
+  .tt-stat-val {
+    font-size: 24px;
+    font-weight: 800;
+    color: #161823;
+    font-family: 'Space Mono', monospace;
+    transition: all 0.15s;
+    line-height: 1.2;
+  }
+
+  .tt-stat-val.boom {
+    color: var(--tiktok-red);
+    transform: scale(1.15);
+  }
+
+  .tt-stat-label {
+    font-size: 12px;
+    color: #8a8b91;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  /* ===== PROGRESS DOTS ===== */
+  .progress-dots {
+    position: absolute;
+    bottom: 22px;
+    left: 0; right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    z-index: 300;
+    pointer-events: none;
+  }
+
+  .pdot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    transition: all 0.4s;
+  }
+
+  .pdot.on {
+    background: var(--purple-light);
+    width: 22px;
+    border-radius: 4px;
+    box-shadow: 0 0 10px var(--purple-glow);
+  }
+
+  body.tt-mode .pdot { background: rgba(0,0,0,0.12); }
+  body.tt-mode .pdot.on { background: var(--tiktok-red); box-shadow: 0 0 10px rgba(254,44,85,0.4); }
+
+  /* ===== FLASH ===== */
+  .flash-overlay {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
+    z-index: 190;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+
+  .flash-overlay.flash {
+    opacity: 0.12;
+    transition: opacity 0s;
+  }
+
+  /* ===== OUTER LABEL ===== */
+  .step-label {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    z-index: 50;
+    transition: all 0.4s;
+    white-space: nowrap;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 440px) {
+    .phone { width: 100vw; height: 100vh; border-radius: 0; border: none; }
+    .step-label { display: none; }
+  }
+  @media (min-height: 880px) {
+    .phone { height: 820px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="phone-notch"></div>
+  <div class="status-bar" id="statusBar">
+    <span>4:31</span>
+    <span>●●● ▸</span>
+  </div>
+
+  <div class="screen-stack">
+
+    <!-- S0: Comment bubble -->
+    <div class="screen s-comment active" id="s0" onclick="goTo(1)">
+      <div class="comment-bubble">
+        <div class="comment-reply-label">Reply to alex.33's comment</div>
+        <div class="comment-body">
+          <div class="comment-avatar">
+            <svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="13" r="7" fill="rgba(255,255,255,0.65)"/><ellipse cx="18" cy="33" rx="12" ry="10" fill="rgba(255,255,255,0.45)"/></svg>
+          </div>
+          <div class="comment-text">How did you do it?!<br>I also want to get more followers!</div>
+        </div>
+      </div>
+      <div class="tap-hint">tap anywhere to continue</div>
+    </div>
+
+    <!-- S1: Quiz -->
+    <div class="screen s-quiz" id="s1">
+      <div class="quiz-header">
+        <h2>Do you want to go viral<br>without investing?</h2>
+        <h3>Here's The Free Guide That<br>Helps Creators Explode On<br>Social Media</h3>
+      </div>
+      <p class="quiz-q">How many followers do you have?</p>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="pickQuiz(this)">0 – 250</button>
+        <button class="quiz-opt" onclick="pickQuiz(this)">501 – 1000</button>
+        <button class="quiz-opt" onclick="pickQuiz(this)">1000+</button>
+      </div>
+      <p class="quiz-foot">This guide reveals the proven strategies top creators use to grow their audience rapidly and create viral content that gets shared thousands of times — even if you're just starting out.</p>
+      <p class="quiz-foot" style="color:#9b9bb5;font-weight:500;">Take this quick quiz to get your free guide.</p>
+    </div>
+
+    <!-- S2: Select niche -->
+    <div class="screen s-select" id="s2">
+      <div class="sel-title">Select your niche</div>
+      <div class="sel-item" onclick="pickSel(this)">
+        <span class="sel-item-text">Digital Marketing for<br>Home Services</span>
+        <span class="sel-item-arrow">›</span>
+      </div>
+      <div class="sel-item" onclick="pickSel(this)">
+        <span class="sel-item-text">Digital Marketing<br>Online Degree</span>
+        <span class="sel-item-arrow">›</span>
+      </div>
+      <div class="sel-item" onclick="pickSel(this)">
+        <span class="sel-item-text">Digital Marketing<br>Degree Online</span>
+        <span class="sel-item-arrow">›</span>
+      </div>
+      <div class="sel-item" onclick="pickSel(this)">
+        <span class="sel-item-text">Digital Marketing<br>Programs Online</span>
+        <span class="sel-item-arrow">›</span>
+      </div>
+    </div>
+
+    <!-- S3: Grid menu -->
+    <div class="screen s-grid" id="s3">
+      <div class="grid-title">Choose a category</div>
+      <div class="grid-menu">
+        <div class="grid-item" onclick="pickGrid(this)">
+          <span class="grid-item-icon">📱</span>
+          <span class="grid-item-label">Social Media<br>Management</span>
+        </div>
+        <div class="grid-item" onclick="pickGrid(this)">
+          <span class="grid-item-icon">📊</span>
+          <span class="grid-item-label">Analytics &<br>Insights</span>
+        </div>
+        <div class="grid-item" onclick="pickGrid(this)">
+          <span class="grid-item-icon">🎯</span>
+          <span class="grid-item-label">Content<br>Strategy</span>
+        </div>
+        <div class="grid-item" onclick="pickGrid(this)">
+          <span class="grid-item-icon">🚀</span>
+          <span class="grid-item-label">Growth<br>Hacking</span>
+        </div>
+        <div class="grid-item" onclick="pickGrid(this)">
+          <span class="grid-item-icon">💰</span>
+          <span class="grid-item-label">Monetization<br>Methods</span>
+        </div>
+        <div class="grid-item" onclick="pickGrid(this)">
+          <span class="grid-item-icon">🎬</span>
+          <span class="grid-item-label">Video<br>Production</span>
+        </div>
+        <div class="grid-item" onclick="pickGrid(this)">
+          <span class="grid-item-icon">✍️</span>
+          <span class="grid-item-label">Copywriting<br>& Hooks</span>
+        </div>
+        <div class="grid-item" onclick="pickGrid(this)">
+          <span class="grid-item-icon">🤝</span>
+          <span class="grid-item-label">Brand<br>Partnerships</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- S4: Visit Website -->
+    <div class="screen s-visit" id="s4">
+      <button class="visit-btn" onclick="goTo(5)">
+        <span>➤</span> Visit Website
+      </button>
+    </div>
+
+    <!-- S5: TikTok stats bar ONLY -->
+    <div class="screen s-tiktok" id="s5">
+      <div class="tt-stats">
+        <div class="tt-stat">
+          <div class="tt-stat-val" id="vFollowing">354</div>
+          <div class="tt-stat-label">Following</div>
+        </div>
+        <div class="tt-stat">
+          <div class="tt-stat-val" id="vFollowers">163.1k</div>
+          <div class="tt-stat-label">Followers</div>
+        </div>
+        <div class="tt-stat">
+          <div class="tt-stat-val" id="vLikes">23.6M</div>
+          <div class="tt-stat-label">Likes</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flash-overlay" id="flash"></div>
+  </div>
+
+  <div class="progress-dots" id="dots">
+    <div class="pdot on"></div>
+    <div class="pdot"></div>
+    <div class="pdot"></div>
+    <div class="pdot"></div>
+    <div class="pdot"></div>
+    <div class="pdot"></div>
+  </div>
+
+  <div class="home-bar" id="homeBar"></div>
+</div>
+
+<div class="step-label" id="stepLabel">tap to begin</div>
+
+<script>
+const screens = [...document.querySelectorAll('.screen')];
+const dots = document.querySelectorAll('.pdot');
+const flash = document.getElementById('flash');
+const stepLabel = document.getElementById('stepLabel');
+const statusBar = document.getElementById('statusBar');
+const homeBar = document.getElementById('homeBar');
+
+const labels = [
+  'tap to begin',
+  'step 01 — choose followers',
+  'step 02 — select niche',
+  'step 03 — explore menu',
+  'step 04 — visit website',
+  'watch it grow'
+];
+
+let current = 0;
+let busy = false;
+
+function goTo(idx) {
+  if (busy || idx === current || idx < 0 || idx >= screens.length) return;
+  busy = true;
+
+  flash.classList.add('flash');
+  setTimeout(() => flash.classList.remove('flash'), 160);
+
+  screens[current].classList.remove('active');
+  screens[current].classList.add('exit-left');
+
+  screens[idx].classList.remove('exit-left');
+  screens[idx].classList.add('active');
+
+  dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+  stepLabel.textContent = labels[idx];
+
+  // TikTok screen colors
+  if (idx === 5) {
+    statusBar.style.color = '#161823';
+    homeBar.style.background = 'rgba(0,0,0,0.15)';
+    document.body.classList.add('tt-mode');
+    setTimeout(runGrowth, 500);
+  } else {
+    statusBar.style.color = '#fff';
+    homeBar.style.background = 'rgba(255,255,255,0.25)';
+    document.body.classList.remove('tt-mode');
+  }
+
+  current = idx;
+  setTimeout(() => {
+    busy = false;
+    screens.forEach((s, i) => { if (i !== current) s.classList.remove('exit-left'); });
+  }, 550);
+}
+
+function pickQuiz(el) {
+  if (busy) return;
+  document.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('picked'));
+  el.classList.add('picked');
+  setTimeout(() => goTo(2), 650);
+}
+
+function pickSel(el) {
+  if (busy) return;
+  document.querySelectorAll('.sel-item').forEach(o => o.classList.remove('picked'));
+  el.classList.add('picked');
+  setTimeout(() => goTo(3), 650);
+}
+
+function pickGrid(el) {
+  if (busy) return;
+  el.classList.add('picked');
+  setTimeout(() => goTo(4), 650);
+}
+
+// === TIKTOK FAST GROWTH ===
+const stages = [
+  { fo: 354, f: 163100, l: 23600000 },
+  { fo: 365, f: 250000, l: 25200000 },
+  { fo: 373, f: 355300, l: 27500000 },
+  { fo: 381, f: 440000, l: 29200000 },
+  { fo: 392, f: 547500, l: 31500000 },
+  { fo: 401, f: 635000, l: 33400000 },
+  { fo: 411, f: 739700, l: 35500000 },
+];
+
+let growing = false;
+
+function fmt(n) {
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'k';
+  return n.toString();
+}
+
+function anim(el, from, to, dur) {
+  const t0 = performance.now();
+  el.classList.add('boom');
+  (function tick(now) {
+    const p = Math.min((now - t0) / dur, 1);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(Math.round(from + (to - from) * e));
+    if (p < 1) requestAnimationFrame(tick);
+    else el.classList.remove('boom');
+  })(t0);
+}
+
+function runGrowth() {
+  if (growing) return;
+  growing = true;
+
+  const eF = document.getElementById('vFollowing');
+  const eFo = document.getElementById('vFollowers');
+  const eL = document.getElementById('vLikes');
+
+  eF.textContent = fmt(stages[0].fo);
+  eFo.textContent = fmt(stages[0].f);
+  eL.textContent = fmt(stages[0].l);
+
+  let i = 0;
+  function next() {
+    if (i >= stages.length - 1) {
+      growing = false;
+      // Auto-loop
+      setTimeout(() => {
+        if (current === 5) {
+          eF.textContent = fmt(stages[0].fo);
+          eFo.textContent = fmt(stages[0].f);
+          eL.textContent = fmt(stages[0].l);
+          setTimeout(runGrowth, 400);
+        }
+      }, 1800);
+      return;
+    }
+    const a = stages[i], b = stages[i + 1];
+    anim(eFo, a.f, b.f, 420);
+    anim(eF, a.fo, b.fo, 420);
+    anim(eL, a.l, b.l, 420);
+    i++;
+    setTimeout(next, 580);
+  }
+  setTimeout(next, 250);
+}
+</script>
+</body>
+</html>
